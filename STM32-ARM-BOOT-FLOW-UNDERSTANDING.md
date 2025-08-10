@@ -46,11 +46,17 @@ vector_table: → This is a label (address reference point).
 .word 0xabcd
 ```
 - In ARM Cortex-M, **first word** in vector table is supposed to be **initial stack pointer value**. I am putting 0xABCD here → totally fine for QEMU testing, but in real MCU, this would be an **SRAM address (like 0x20002000)**.
+<img width="769" height="127" alt="image" src="https://github.com/user-attachments/assets/c5c44458-b847-444c-921e-e72d8fc3e06c" />
+
 
 ```bash
 .word reset_handler
 ```
-This is the address of the Reset Handler function (entry point after reset). In real MCU, this is what the CPU reads from the second word in the vector table and jumps to.
+- This is the address of the **Reset Handler function** (**entry point after reset**). 
+- In real MCU, this is what the CPU reads from the second word in the vector table and jumps to. This is the **PROGRAM COUNTER.**
+
+<img width="769" height="127" alt="image" src="https://github.com/user-attachments/assets/10b953e9-a658-47f2-84db-dd21e9dd2940" />
+
 
 ### Imagine the **linker script is the “city map”** and your **assembly code is “building addresses”.**
 ```bash
