@@ -18,17 +18,69 @@ advanced Arm®-based 32-bit MCUs.**
 - STM32F100RBT6B microcontroller, 128 KB Flash memory, 8 KB RAM in 64-pin LQFP.
 <img width="577" height="122" alt="image" src="https://github.com/user-attachments/assets/6470fae5-ea52-499c-a9ac-7cdae3d2c09b" />
 
-- Mapping assembly and linker file together.
+
+## Mapping assembly and linker file together.
 
 ```bash
-    .section .vectors
+    .section .**vectors**
 vector_table:
     .word 0xabcd
     .word reset_handler
     .zero 400
 ```
-- A **section** named **vectors** is defined.
+- A **section** named **vectors** is defined. (matches the linker script so it ends up at the start of FLASH).
+```bash
+SECTIONS
+{
+    .text : {
+        ***(.vectors*)**
+        *(.text)
+    } > FLASH
+}
+```
+- Now in assembly : 
+```bash
+vector_table: → This is a label (address reference point).
+```
+```bash
+.word 0xabcd
+```
+- In ARM Cortex-M, **first word** in vector table is supposed to be **initial stack pointer value**. I am putting 0xABCD here → totally fine for QEMU testing, but in real MCU, this would be an **SRAM address (like 0x20002000)**.
 
+```bash
+.word reset_handler
+```
+This is the address of the Reset Handler function (entry point after reset). In real MCU, this is what the CPU reads from the second word in the vector table and jumps to.
+
+### Imagine the **linker script is the “city map”** and your **assembly code is “building addresses”.**
+```bash
+The MEMORY block says:
+"This city has a neighborhood called FLASH at 0x0 with 128K houses."
+The SECTIONS block says:
+"Put all .vectors houses first in FLASH, then .text houses right after."
+The .section .vectors part says:
+"Here’s the list of important buildings (vector table) so the CPU knows where to start after reset."
+The .section .text part says:
+"Here’s the main building where execution actually happens."
+```
+```bash
+Address     Content                  Meaning
+---------------------------------------------------------
+0x00000000  0x0000ABCD               Initial Stack Pointer (fake here)
+0x00000004  <address of reset_handler>  Reset vector (entry point)
+0x00000008  0x00000000               Unused/empty (start of .zero 400)
+0x0000000C  0x00000000               Unused/empty
+...         ...                      ...
+0x00000198  0x00000000               Last zero in .zero 400
+---------------------------------------------------------
+(End of .vectors section — now comes .text)
+---------------------------------------------------------
+0x000001A0  mov r1, #1                reset_handler code start
+0x000001A2  mov r2, #2
+0x000001A4  add r3, r1, r2
+0x000001A6  b .                       Infinite loop
+---------------------------------------------------------
+```
 
 
 
