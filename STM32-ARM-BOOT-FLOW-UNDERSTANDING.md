@@ -18,6 +18,18 @@ advanced Arm®-based 32-bit MCUs.**
 - STM32F100RBT6B microcontroller, 128 KB Flash memory, 8 KB RAM in 64-pin LQFP.
 <img width="577" height="122" alt="image" src="https://github.com/user-attachments/assets/6470fae5-ea52-499c-a9ac-7cdae3d2c09b" />
 
+- Mapping assembly and linker file together.
+
+```bash
+    .section .vectors
+vector_table:
+    .word 0xabcd
+    .word reset_handler
+    .zero 400
+```
+- A **section** named **vectors** is defined.
+
+
 
 
 
